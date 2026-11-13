@@ -1,39 +1,95 @@
 {
   "LANCER-ALT-STRUCTURE": {
-    "StructureDescriptions": {
-      "glancingBlow": {
-        "title": "Glancing Blow",
-        "description": "Emergency systems kick in and stabilize your mech. However, choose your mech is either @Compendium[world.status-items.Slowed] or @Compendium[world.status-items.Impaired]."
+    "multiple_ones": "Multiple Ones",
+    "settings": {
+      "debug_logging": {
+        "name": "Debug logging",
+        "hint": "Enables verbose debug logging. If you're reporting a bug, make sure you turn this on!"
       },
-      "systemTrauma": {
-        "title": "System Trauma",
-        "description": "Choose @Compendium[world.status-items.Jammed] or Trauma: Destroy a weapon or system of your choice."
+      "emphasize_multiple_ones": {
+        "name": "Emphasize multiple ones",
+        "hint": "Relevant structure/stress rolls will display \"Multiple Ones\" instead of just \"1\" for their results."
       },
-      "directHit": {
-        "title": "Direct Hit",
-        "description": "Choose @Compendium[world.status-items.Stunned] or Trauma: Destroy a weapon or system of your choice"
-      },
-      "crushingHit": {
-        "title": "Crushing Hit",
-        "description": "Roll a <strong>HULL</strong> check or destroyed. Each lost Structure adds one difficulty. On a success, treat it as a single 1"
+      "legendary_workaround": {
+        "name": "Workaround for the Legendary trait",
+        "hint": "Before making a structure/stress roll on an Ultra, automatically removes the rebaked Legendary trait and adds the core book version in its place. This circumvents a system limitation that prevents it from being automated. Also optionally makes its name and description identical afterwards, to avoid it standing out on things like the Scan macro.",
+        "levels": {
+          "disable": "Disabled",
+          "enable": "Enabled",
+          "enableAndMask": "Enabled, and change its name"
+        }
       }
     },
-    "StressDescriptions": {
-      "emergencyShunt": {
-        "title": "Emergency Shunt:",
-        "description": "Your mech’s cooling systems manage to contain the increasing heat; however, your mech becomes @Compendium[world.status-items.Impaired] until the end of your next turn."
+    "nww-mech": {
+      "structure": {
+        "glancingBlow": {
+          "title": "Glancing Blow",
+          "description": "Emergency systems kick in and stabilize your mech. However, choose your mech is either @Compendium[world.status-items.Slowed] or @Compendium[world.status-items.Impaired]."
+        },
+        "systemTrauma": {
+          "title": "System Trauma",
+          "description": "Choose @Compendium[world.status-items.Jammed] or Trauma: Destroy a weapon or system of your choice."
+        },
+        "directHit": {
+          "title": "Direct Hit",
+          "description": "Choose @Compendium[world.status-items.Stunned] or Trauma: Destroy a weapon or system of your choice"
+        },
+        "crushingHit": {
+          "title": "Crushing Hit",
+          "description": "Roll a <strong>HULL</strong> check or destroyed. Each lost Structure adds one difficulty. On a success, treat it as a single 1"
+        }
       },
-      "powerFail": {
-        "title": "Destabilized Power Plant",
-        "description": "Your mech suffers catastrophic disruption to power regulation as it tries to divert energy to critical safety systems. Your mech is Choose @Compendium[world.status-items.Jammed] or @Compendium[world.status-items.Exposed]."
+      "stress": {
+        "emergencyShunt": {
+          "title": "Emergency Shunt:",
+          "description": "Your mech’s cooling systems manage to contain the increasing heat; however, your mech becomes @Compendium[world.status-items.Impaired] until the end of your next turn."
+        },
+        "powerFail": {
+          "title": "Destabilized Power Plant",
+          "description": "Your mech suffers catastrophic disruption to power regulation as it tries to divert energy to critical safety systems. Your mech is Choose @Compendium[world.status-items.Jammed] or @Compendium[world.status-items.Exposed]."
+        },
+        "meltdown": {
+          "title": "Meltdown",
+          "description": "Your mech becomes @Compendium[world.status-items.Exposed]"
+        },
+        "criticalFail": {
+          "title": "Irreversible Meltdown",
+          "description": " @Compendium[world.status-items.Exposed]. Additionally, make an <strong>ENGINEERING</strong> check or meltdown at the end of your next turn. Each lost Stress adds one difficulty. Meltdowns initiated this way can be canceled via Shut Down.  "
+        }
+      }
+    },
+    "rebake-npc" : {
+      "structure": {
+        "glancing_blow": {
+          "title": "Glancing Blow",
+          "description": "The damage is notable but the effects are minor, and the NPC is @Compendium[world.status-items.Impaired] until the end of their next turn."
+        },
+        "system_failure": {
+          "title": "System Failure",
+          "description": "The hit was sufficient to disrupt the NPC's systems, forcing them to pass a <b>Hull</b> check or become @Compendium[world.status-items.Jammed] until the end of their next turn. On a success, they become @Compendium[world.status-items.Impaired] instead. If the NPC was already <b>Impaired,</b> they automatically fail this save."
+        },
+        "staggering_hit": {
+          "title": "Staggering Hit",
+          "description": "The NPC chooses; either they become @Compendium[world.status-items.Stunned] until the end of their next turn, or they become @Compendium[world.status-items.Impaired] and @Compendium[world.status-items.Slowed] for the rest of the scene. If they choose the second option, it can't be chosen again for the rest of the scene."
+        },
+        "target_destroyed": {
+          "title": "Target Destroyed",
+          "description": "The NPC is destroyed."
+        }
       },
-      "meltdown": {
-        "title": "Meltdown",
-        "description": "Your mech becomes @Compendium[world.status-items.Exposed]"
-      },
-      "criticalFail": {
-        "title": "Irreversible Meltdown",
-        "description": " @Compendium[world.status-items.Exposed]. Additionally, make an <strong>ENGINEERING</strong> check or meltdown at the end of your next turn. Each lost Stress adds one difficulty. Meltdowns initiated this way can be canceled via Shut Down.  "
+      "stress": {
+        "emergency_shunt": {
+          "title": "Emergency Shunt",
+          "description": "The NPC overheats but emergency safeties kick in, and they become is @Compendium[world.status-items.Impaired] until the end of their next turn."
+        },
+        "instability": {
+          "title": "Instability",
+          "description": "The NPC becomes @Compendium[world.status-items.Exposed] as their reactor becomes unstable, causing emergency vents to visibly open and weakening their armor."
+        },
+        "meltdown": {
+          "title": "Meltdown",
+          "description": "The NPC suffers a <b>reactor meltdown</b> at the end of their next turn."
+        }
       }
     }
   }

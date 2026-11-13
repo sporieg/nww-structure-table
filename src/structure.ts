@@ -1,27 +1,13 @@
 import {
   Flow,
   FlowState,
-  LancerActor,
   LancerFlowState,
   Step,
 } from "foundryvtt-lancer/lancer-system.js";
-import { isValidTarget, localize, pushEmbedButton, _runHaseCheck, countOnes } from "./extensions.js";
+import { guard, localize, pushEmbedButton, _runHaseCheck, countOnes, voidState } from "./extensions.js";
 import { MODULE_ID } from "./const.js";
 
 type State = FlowState<LancerFlowState.PrimaryStructureRollData>;
-
-
-function guard(state: State): [false, false, false] | [LancerActor, State["data"], Roll] {
-  if (!state.data) throw new TypeError(`Structure roll flow data missing!`);
-  const actor = state.actor;
-  if (!isValidTarget(actor)) {
-    return [false, false, false];
-  }
-  const result = state.data.result;
-  if (!result) throw new TypeError(`Structure check hasn't been rolled yet!`);
-  return [actor, state.data, result.roll]
-}
-
 
 const structTableTitles = [
   "lancer.tables.structure.title.crushing",
@@ -194,8 +180,6 @@ export async function removeSystemTraumaButton(state: State) {
   return true;
 }
 
-const voidState = async (_state: State) => true;
-
 /**
  * [
  *   "ilysen-lancer-npc-rebake-structure:hackyLegendaryFixStructure",
@@ -242,9 +226,6 @@ Hooks.once(
     flowSteps.set("structureInsertHullCheckButton", insertHullCheckButton);
     // console.log("StructureFlow:", game.lancer.Flow.get("StructureFlow"));
     const structureFlow = flows.get("StructureFlow");
-    console.table(structureFlow.steps.map(s => {
-      return [s, flowSteps.get(s)];
-    }));
     if (structureFlow) {
       /**
        * Adjust the structure flow by changing how the card is assembled.

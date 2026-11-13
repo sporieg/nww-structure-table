@@ -3,26 +3,11 @@ import {
   FlowState,
   Step,
   Flow,
-  LancerActor,
 } from "foundryvtt-lancer/lancer-system.js";
-import { _runHaseCheck, isValidTarget, localize, pushEmbedButton } from "./extensions.js";
+import { _runHaseCheck, isValidTarget, localize, pushEmbedButton, guard, voidState } from "./extensions.js";
 import { MODULE_ID } from "./const.js";
 
 type State = FlowState<LancerFlowState.OverheatRollData>;
-
-
-function guard(state: State): [false, false, false] | [LancerActor, State["data"], Roll] {
-  if (!state.data) throw new TypeError(`Structure roll flow data missing!`);
-  const actor = state.actor;
-  if (!isValidTarget(actor)) {
-    return [false, false, false];
-  }
-  const result = state.data.result;
-  if (!result) throw new TypeError(`Structure check hasn't been rolled yet!`);
-  return [actor, state.data, result.roll]
-}
-
-
 
 function stressTableDescriptions(roll: number): { title: string; description: string } | null {
   switch (roll) {
@@ -136,7 +121,6 @@ Hooks.once(
     flowSteps.set(`${MODULE_ID}:rewordStressCard`, rewordStressCard);
     flowSteps.set(`${MODULE_ID}:rewordStressMultipleOnes`, rewordStressMultipleOnes);
     flowSteps.set("overheatInsertEngCheckButton", replaceEngineeringCheckButton);
-
     const stressFlow = flows.get("OverheatFlow");
     if (stressFlow) {
       /**
@@ -152,8 +136,7 @@ Hooks.once(
     }
   },
 );
-
-const voidState = async (_state: State) => true;
+;
 /**
  * LA steps are replaced after.
  */
