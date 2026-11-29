@@ -25,9 +25,16 @@ export function isValidTarget(actor: LancerActor) {
 
 export async function applyEffect(actor: LancerActor, effectName: string) {
   const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-  if (la().checkEffectImmunities(actor, effectName).length > 0) return;
-  await la().applyEffectsToTokens({
-    tokens,
+  const automations = la();
+  if (automations.checkEffectImmunities(actor, effectName).length > 0) return;
+  const actorStatusKey = effectName === "slow" ? "slowed" : effectName;
+  if (actor.system.statuses[actorStatusKey as keyof typeof actor.system.statuses]) return;
+
+  const tokensWithoutStatus = tokens.filter((token) => !automations.hasStatus(token, effectName));
+  if (tokensWithoutStatus.length === 0) return;
+
+  await automations.applyEffectsToTokens({
+    tokens: tokensWithoutStatus,
     effectNames: [effectName],
   });
 }
@@ -93,7 +100,7 @@ export async function runHaseCheck(
   difficulty: number,
   handler: (actor: LancerActor, result: Record<string, any>) => Promise<any>,
 ) {
-  const result = await la().executeStatRoll(actor, checkType, "Check or Ope", 10, {
+  const result = await la().executeStatRoll(actor, checkType, null, 10, {
     difficulty,
   });
   if (!result.completed) return;

@@ -45,8 +45,8 @@
           "title": "Destabilized Power Plant",
           "description": "Your mech suffers catastrophic disruption to power regulation as it tries to divert energy to critical safety systems. Your mech is Choose @Compendium[world.status-items.Jammed] or @Compendium[world.status-items.Exposed]."
         },
-        "meltdown": {
-          "title": "Meltdown",
+        "instability": {
+          "title": "Instability",
           "description": "Your mech becomes @Compendium[world.status-items.Exposed]"
         },
         "criticalFail": {

@@ -51,7 +51,7 @@ export async function rollStructureTable(state: State) {
   return true;
 }
 
-export async function baseApplyStructureEffects(state: State) {
+export async function applyStructureEffects(state: State) {
   let [actor, _data, roll] = guard(state);
   if (!actor || !roll) return true;
   await runStructureAutomation(state.data.title, actor, state)
@@ -87,7 +87,7 @@ Hooks.once(
      */
     flowSteps.set("rollStructureTable", rollStructureTable);
     let applyKey = `${MODULE_ID}:applyStructureEffects`;
-    flowSteps.set(applyKey, baseApplyStructureEffects);
+    flowSteps.set(applyKey, applyStructureEffects);
     structureFlow.insertStepBefore("printStructureCard", applyKey);
   },
 );

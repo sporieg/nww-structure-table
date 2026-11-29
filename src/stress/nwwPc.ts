@@ -22,14 +22,22 @@ const criticalFail: OverheatEntry ={
     await runHaseCheck(actor, "eng", difficulty, async (actor, outcome) => {
       if (!outcome.passed) {
         await applyEffect(actor, effects.reactor_meltdown);
+        return {
+          title: "LANCER-ALT-STRUCTURE.nww-mech.stress.criticalFail.title",
+          desc: "Ur Gonna melt down.",
+        }
+      }
+      return {
+        title: "LANCER-ALT-STRUCTURE.nww-mech.stress.criticalFail.title",
+        desc: "Meltdown Avoided",
       }
     });
   }
 }
 
-const meltdown: OverheatEntry ={
-  title: "LANCER-ALT-STRUCTURE.nww-mech.stress.meltdown.title",
-  desc: "LANCER-ALT-STRUCTURE.nww-mech.stress.meltdown.description",
+const instability: OverheatEntry ={
+  title: "LANCER-ALT-STRUCTURE.nww-mech.stress.instability.title",
+  desc: "LANCER-ALT-STRUCTURE.nww-mech.stress.instability.description",
   async automation(actor) {
     /*
      * Your mech becomes @Compendium[world.status-items.Exposed]
@@ -88,8 +96,8 @@ const emergencyShunt: OverheatEntry = {
 
 export const nwwOverheatTable: OverheatTable = [
   criticalFail,
-  meltdown,
-  meltdown,
+  instability,
+  instability,
   powerFail,
   powerFail,
   emergencyShunt,

@@ -6,8 +6,9 @@ import {
   voidState,
   rollFormula, countOnes
 } from "./extensions.js";
-import { lookupOverheatEntry, State } from "./stress/index.js";
+import { lookupOverheatEntry, runOverheatAutomation, State } from "./stress/index.js";
 import { flows, flowSteps } from "./globals.js";
+import { MODULE_ID } from "./const.js";
 
 async function rollOverheatTable(state: State): Promise<boolean> {
   if (!state.data) throw new TypeError(`Overheat roll flow data missing!`);
@@ -85,16 +86,34 @@ export async function replaceEngineeringCheckButton(state: State) {
   return true;
 }
 
+export async function applyStressEffects(state: State) {
+  let [actor, _data, roll] = guard(state);
+  if (!actor || !roll) return true;
+  await runOverheatAutomation(state.data.title, actor, state);
+  return true
+}
+
+/**
+ * 0	lancer-automations:onPreStress
+ * 1	preOverheatRollChecks
+ * 2	rollOverheatTable
+ * 3	lancer-automations:onStress
+ * 4	lancer-automations:onRoll:stressRoll
+ * 5	noStressRemaining
+ * 6	checkOverheatMultipleOnes
+ * 7	overheatInsertEngCheckButton
+ * 8	structureInsertCascadeRollButton
+ * 9	baseApplyStressEffects
+ * 10	printOverheatCard
+ */
 Hooks.once(
   "lancer.registerFlows",
   (flowSteps: Map<string, Step<any, any> | Flow<any>>, flows: Map<string, typeof Flow<any>>) => {
     const stressFlow = flows.get("OverheatFlow");
     flowSteps.set("rollOverheatTable", rollOverheatTable);
-    //flowSteps.set(`${MODULE_ID}:applyStructureEffects`, voidState);
-    /**
-     * Adjust the structure flow by changing how the card is assembled.
-     */
-    //stressFlow.insertStepBefore("printOverheatCard", `${MODULE_ID}:applyStructureEffects`);
+    let applyKey = `${MODULE_ID}:applyStressEffects`;
+    flowSteps.set(applyKey, applyStressEffects);
+    stressFlow.insertStepBefore("printOverheatCard", applyKey);
   }
 );
 /**
@@ -104,6 +123,7 @@ Hooks.once("ready", async () => {
 
   flowSteps().set("baseApplyStressEffects", voidState);
   flowSteps().set("overheatInsertEngCheckButton", voidState);
+  flowSteps().set("checkOverheatMultipleOnes", voidState)
   console.table(
     flows()
       .get("OverheatFlow")
