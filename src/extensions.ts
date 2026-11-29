@@ -23,19 +23,18 @@ export function isValidTarget(actor: LancerActor) {
   return actor.is_mech() || actor.is_npc();
 }
 
-export async function applyEffect(actor: LancerActor, effectName: string) {
+export async function applyEffect(actor: LancerActor, effectName: string, duration?: object) {
   const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-  const automations = la();
-  if (automations.checkEffectImmunities(actor, effectName).length > 0) return;
-  const actorStatusKey = effectName === "slow" ? "slowed" : effectName;
-  if (actor.system.statuses[actorStatusKey as keyof typeof actor.system.statuses]) return;
+  if (la().checkEffectImmunities(actor, effectName).length > 0) return;
+  if (actor.system.statuses[effectName]) return;
 
-  const tokensWithoutStatus = tokens.filter((token) => !automations.hasStatus(token, effectName));
+  const tokensWithoutStatus = tokens.filter((token) => !la().hasStatus(token, effectName));
   if (tokensWithoutStatus.length === 0) return;
 
-  await automations.applyEffectsToTokens({
+  await la().applyEffectsToTokens({
     tokens: tokensWithoutStatus,
     effectNames: [effectName],
+    ...(duration ? { duration } : {}),
   });
 }
 
@@ -73,10 +72,6 @@ type CoreKeys =
   | "lancer.tables.overheat.description.shunt";
 
 export type LocalizeKeys = FlattenKeys<(typeof en)> | CoreKeys;
-
-export function localize(key: LocalizeKeys) {
-  return game.i18n.localize(key);
-}
 
 export function altStructButton({ flowType, actorUuid, icon, label, attrs = {} }) {
   const extra = Object.entries(attrs)
@@ -178,13 +173,13 @@ export function isRebakeUltra(actor: LancerActor) {
   // RAW Kai says ultra use core rules, however trains and such could have > 3 structure/stress so check that too for a core fallback.
   // They are psuedo-ultras.  I suppose I could check for the utlra's reinforced trait too.
   if (
-    actor.items.find((x) => x.type === "npc_template" && x.name.toLowerCase().includes("ultra")) ||
+    (actor.items.find((x) => x.type === "npc_template" && x.name.toLowerCase().includes("ultra"))) ||
     actor.system.structure.max >= 4 ||
     actor.system.stress.max >= 4
   ) {
     debug("NPC is an Ultra or Ultra-Ish - using vanilla rules");
-    return false;
+    return true;
   }
-  return true;
+  return false;
 }
 

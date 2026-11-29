@@ -70,7 +70,7 @@ export async function replaceEngineeringCheckButton(state: State) {
       label: `ENGINEERING with ${difficulty} Difficulty`,
       actorUuid: actor.uuid,
     });
-    await runHaseCheck(
+    runHaseCheck(
       actor,
       "eng",
       difficulty,

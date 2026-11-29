@@ -34,7 +34,7 @@ const meltdown: OverheatEntry = {
     if (remainingStress >= 3) {
       await applyEffect(actor, effects.exposed);
     } else if (remainingStress === 2) {
-      await runHaseCheck(actor, "eng", 0, async (checkedActor, outcome) => {
+      runHaseCheck(actor, "eng", 0, async (checkedActor, outcome) => {
         const passed = outcome.passed;
         await applyEffect(
           checkedActor,

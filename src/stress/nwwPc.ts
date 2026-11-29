@@ -19,7 +19,7 @@ const criticalFail: OverheatEntry ={
       label: `Engineering Check. ${difficulty} difficulty`,
       actorUuid: actor.uuid,
     });
-    await runHaseCheck(actor, "eng", difficulty, async (actor, outcome) => {
+    runHaseCheck(actor, "eng", difficulty, async (actor, outcome) => {
       if (!outcome.passed) {
         await applyEffect(actor, effects.reactor_meltdown);
         return {

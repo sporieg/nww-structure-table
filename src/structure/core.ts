@@ -32,7 +32,7 @@ const directHist: StructureEntry = {
     if (remainingStructure >= 3) {
       await applyEffect(actor, effects.stunned);
     } else if (remainingStructure === 2) {
-      await runHaseCheck(actor, "hull", 0, async (checkedActor, outcome) => {
+      runHaseCheck(actor, "hull", 0, async (checkedActor, outcome) => {
         const passed = outcome.passed;
         if (passed) {
           await applyEffect(checkedActor, effects.stunned);
