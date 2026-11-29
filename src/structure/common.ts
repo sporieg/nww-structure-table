@@ -22,6 +22,8 @@ interface DestructionChoiceRow {
   selectable: boolean;
 }
 
+export type SystemTraumaFilter = "all" | "mounts" | "systems";
+
 
 /** Check if an item is indestructible */
 function isIndestructible(item: Item): boolean {
@@ -159,6 +161,7 @@ function isValidDestructionChoice(item: Item): boolean {
  */
 export async function showSystemTraumaDialog(
   actor: LancerActor,
+  initialFilter: SystemTraumaFilter = "all",
 ): Promise<DestructionChoice | null> {
   if (!isValidTarget(actor)) {
     ui.notifications!.warn("Only mechs and NPCs can suffer system trauma.");
@@ -233,10 +236,27 @@ export async function showSystemTraumaDialog(
   const allChoices = [...choices, ...systemChoices];
 
   return new Promise((resolve) => {
-    let selectedId = allChoices.find((c) => c.selectable)?.id ?? allChoices[0]?.id;
+    const matchesFilter = (
+      choice: DestructionChoiceRow,
+      filter: SystemTraumaFilter,
+    ) =>
+      filter === "all" ||
+      (filter === "mounts" ? choice.type === "mount" : choice.type === "system");
+    let selectedFilter = initialFilter;
+    let selectedId = allChoices.find(
+      (choice) => matchesFilter(choice, selectedFilter) && choice.selectable,
+    )?.id;
 
     const content = `
       <div style="padding:10px;">
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          Show
+          <select id="trauma-filter">
+            <option value="all" ${initialFilter === "all" ? "selected" : ""}>ALL</option>
+            <option value="mounts" ${initialFilter === "mounts" ? "selected" : ""}>Mounts</option>
+            <option value="systems" ${initialFilter === "systems" ? "selected" : ""}>Systems</option>
+          </select>
+        </label>
         <div style="font-size:0.72em;color:#777;font-style:italic;margin-bottom:6px;">
           <i class="fas fa-info-circle"></i> Select a weapon mount or system to destroy.
         </div>
@@ -263,6 +283,9 @@ export async function showSystemTraumaDialog(
       )
       .join("")}
         </div>
+      </div>
+      <div class="trauma-empty" style="display:none;color:#777;font-style:italic;padding:8px;">
+        No choices in this category.
       </div>
     `;
 
@@ -296,6 +319,30 @@ export async function showSystemTraumaDialog(
       default: "destroy",
       render(element) {
         const $html = $(element);
+        const updateVisibleChoices = () => {
+          selectedFilter = $html.find("#trauma-filter").val() as SystemTraumaFilter;
+          const visibleChoices = allChoices.filter((choice) => matchesFilter(choice, selectedFilter));
+          if (!visibleChoices.some((choice) => choice.id === selectedId && choice.selectable)) {
+            selectedId = visibleChoices.find((choice) => choice.selectable)?.id;
+          }
+
+          $html.find(".trauma-choice-item").each(function () {
+            const $item = $(this);
+            const itemId = String($item.data("item-id"));
+            const choice = allChoices.find((item) => item.id === itemId);
+            const visible = !!choice && matchesFilter(choice, selectedFilter);
+            const selected = visible && choice?.selectable && itemId === selectedId;
+            $item.toggle(visible).css({
+              border: selected ? "1px solid #ff6400" : "1px solid #444",
+              background: selected ? "rgba(255,100,0,0.05)" : "rgba(255,255,255,0.03)",
+            });
+            $item.find(".fa-check").css("visibility", selected ? "visible" : "hidden");
+          });
+          $html.find(".trauma-empty").toggle(visibleChoices.length === 0);
+        };
+
+        $html.find("#trauma-filter").on("change", updateVisibleChoices);
+        updateVisibleChoices();
         $html.find(".trauma-choice-item:not(.unselectable)").on("click", function () {
           $html
             .find(".trauma-choice-item")
