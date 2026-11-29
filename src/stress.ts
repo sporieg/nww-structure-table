@@ -1,89 +1,56 @@
+import { Step, Flow } from "foundryvtt-lancer/lancer-system.js";
 import {
-  LancerFlowState,
-  FlowState,
-  Step,
-  Flow,
-} from "foundryvtt-lancer/lancer-system.js";
-import { runHaseCheck, isValidTarget, localize, pushEmbedButton, guard, voidState } from "./extensions.js";
+  runHaseCheck,
+  pushEmbedButton,
+  guard,
+  voidState,
+  rollFormula, countOnes
+} from "./extensions.js";
 import { MODULE_ID } from "./const.js";
+import { lookupOverheatEntry, State } from "./stress/index.js";
+import { flows, flowSteps } from "./globals.js";
 
-type State = FlowState<LancerFlowState.OverheatRollData>;
-
-function stressTableDescriptions(roll: number): { title: string; description: string } | null {
-  switch (roll) {
-    // Used for multiple ones
-    case 0:
-      return {
-        title: localize("nww-mech.stress.criticalFail.title"),
-        description: localize("nww-mech.stress.criticalFail.description"),
-      };
-    case 1:
-    case 2:
-      return {
-        title: localize("nww-mech.stress.meltdown.title"),
-        description: localize("nww-mech.stress.meltdown.description"),
-      };
-    case 3:
-    case 4:
-      return {
-        title: localize("nww-mech.stress.powerFail.title"),
-        description: localize("nww-mech.stress.powerFail.description"),
-      };
-    case 5:
-    case 6:
-      return {
-        title: localize("nww-mech.stress.emergencyShunt.title"),
-        description: localize("nww-mech.stress.emergencyShunt.description"),
-      };
-  }
-  return null;
-}
-
-const getRollCount = (roll: Roll, num_to_count: number) => {
-  return roll
-    ? (roll.terms as foundry.dice.terms.Die[])[0].results.filter((v) => v.result === num_to_count)
-        .length
-    : 0;
-};
-
-export async function rewordStressCard(state: State) {
-  if (!state.data) throw new TypeError(`Stress roll flow data missing!`);
+async function rollOverheatTable(state: State): Promise<boolean> {
+  if (!state.data) throw new TypeError(`Overheat roll flow data missing!`);
   const actor = state.actor;
-  if (!isValidTarget(actor)) {
+  if (!actor.is_mech() && !actor.is_npc()) {
+    ui.notifications.warn("Only npcs and mechs can roll overheat.");
+    return false;
+  }
+  // Skip this step for 1-stress NPCs.
+  if (actor.is_npc() && actor.system.stress.max === 1) {
+    // Always exposed for a one stress npc.
+    state.data = {
+      type: "overheat",
+      ...lookupOverheatEntry({ total: "3" }, actor),
+      remStress: 1,
+      val: actor.system.stress.value,
+      max: actor.system.stress.max,
+      roll_str: "3",
+      result: undefined,
+    };
     return true;
   }
-
-  const stressRoll = parseInt(state.data.result?.total) || state.data.val;
-  const result = stressTableDescriptions(stressRoll);
-  if (result) {
-    state.data.title = result.title;
-    state.data.desc = result.description;
-  }
-
-  return true;
-}
-
-export async function rewordStressMultipleOnes(state: State) {
-  if (!state.data) throw new TypeError(`Stress roll flow data missing!`);
-
-  let actor = state.actor;
-  if (!isValidTarget(actor)) {
-    return true;
-  }
-
-  const roll = state.data.result?.roll;
-  if (!roll) throw new TypeError(`Stress check hasn't been rolled yet!`);
-
-  // Crushing hits
-  let one_count = getRollCount(roll, 1);
-  if (one_count > 1) {
-    const result = stressTableDescriptions(0);
-    if (result) {
-      state.data.title = result.title;
-      state.data.desc = result.description;
-    }
-  }
-
+  let remStress = state.data?.reroll_data?.stress ?? actor.system.stress.value;
+  const damage = actor.system.stress.max - remStress;
+  let roll: Roll = await rollFormula(actor, damage).evaluate();
+  if (roll.total === undefined) return false;
+  const result = {
+    roll: roll,
+    tt: await roll.getTooltip(),
+    total: (roll.total ?? 0).toString(),
+  };
+  let { title, desc } = lookupOverheatEntry(result, actor);
+  state.data = {
+    type: "overheat",
+    title,
+    desc,
+    remStress,
+    val: actor.system.stress.value,
+    max: actor.system.stress.max,
+    roll_str: roll.formula,
+    result,
+  };
   return true;
 }
 
@@ -94,20 +61,25 @@ export async function replaceEngineeringCheckButton(state: State) {
   const structure = state.data.remStress;
   const difficulty = 4 - structure;
 
-  let one_count = getRollCount(roll, 1);
+  let one_count = countOnes(roll);
 
   if (one_count > 1) {
     pushEmbedButton(state, {
       label: `ENGINEERING with ${difficulty} Difficulty`,
-      actorUuid: actor.uuid
-    })
-    await runHaseCheck(actor, "eng", difficulty, async function(actor, outcome: Record<string, any>) {
-      const title = state.data.title;
-      if(outcome.passed) {
-        return { title, description: "No Meltdown" };
-      }
-      return { title, description: "Meltodnw time."};
-    })
+      actorUuid: actor.uuid,
+    });
+    await runHaseCheck(
+      actor,
+      "eng",
+      difficulty,
+      async function (actor, outcome: Record<string, any>) {
+        const title = state.data.title;
+        if (outcome.passed) {
+          return { title, description: "No Meltdown" };
+        }
+        return { title, description: "MeltdownTime time." };
+      },
+    );
   }
   return true;
 }
@@ -115,38 +87,26 @@ export async function replaceEngineeringCheckButton(state: State) {
 Hooks.once(
   "lancer.registerFlows",
   (flowSteps: Map<string, Step<any, any> | Flow<any>>, flows: Map<string, typeof Flow<any>>) => {
-    /**
-     * We can leave the stress rolls themselves alone and just reword the card.
-     */
-    flowSteps.set(`${MODULE_ID}:rewordStressCard`, rewordStressCard);
-    flowSteps.set(`${MODULE_ID}:rewordStressMultipleOnes`, rewordStressMultipleOnes);
-    flowSteps.set("overheatInsertEngCheckButton", replaceEngineeringCheckButton);
     const stressFlow = flows.get("OverheatFlow");
-    if (stressFlow) {
-      /**
-       * Adjust the structure flow by changing how the card is assembled.
-       */
-      stressFlow.insertStepAfter("rollOverheatTable", `${MODULE_ID}:rewordStressCard`);
-      stressFlow.insertStepAfter(
-        "checkOverheatMultipleOnes",
-        `${MODULE_ID}:rewordStressMultipleOnes`,
-      );
-    } else {
-      console.error("Lancer | Could not find OverheatFlow");
-    }
-  },
+    flowSteps.set("overheatInsertEngCheckButton", voidState);
+    flowSteps.set("rollOverheatTable", rollOverheatTable);
+    flowSteps.set(`${MODULE_ID}:applyStructureEffects`, voidState);
+    /**
+     * Adjust the structure flow by changing how the card is assembled.
+     */
+    stressFlow.insertStepBefore("printOverheatCard", `${MODULE_ID}:applyStructureEffects`);
+  }
 );
-;
 /**
  * LA steps are replaced after.
  */
 Hooks.once("ready", async () => {
-  // @ts-ignore
-  const flowSteps = game.lancer.flowSteps;
-  // @ts-ignore
-  const stressFlow = game.lancer.flows.get("OverheatFlow");
-  console.table(stressFlow.steps.map(s => {
-    return [s, flowSteps.get(s)];
-  }));
-  flowSteps.set("baseApplyStressEffects", voidState);
-})
+  console.table(
+    flows()
+      .get("OverheatFlow")
+      .steps.map((s) => {
+        return [s, flowSteps().get(s)];
+      }),
+  );
+  flowSteps().set("baseApplyStressEffects", voidState);
+});

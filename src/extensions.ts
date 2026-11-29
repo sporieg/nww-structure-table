@@ -1,6 +1,8 @@
 import { LancerActor, FlowState, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import en from "../language/en.json";
-import { la } from "./globals";
+import { la } from "./globals.js";
+import { debug } from "./log.js";
+import { getSetting } from "./settings.js";
 
 type AllowedRollData = LancerFlowState.OverheatRollData | LancerFlowState.PrimaryStructureRollData;
 export const voidState = async (_state: unknown) => true;
@@ -20,7 +22,6 @@ export function guard<T extends AllowedRollData = AllowedRollData>(
 export function isValidTarget(actor: LancerActor) {
   return actor.is_mech() || actor.is_npc();
 }
-
 
 export type FlattenKeys<T, Prefix extends string = ""> = T extends string
   ? Prefix
@@ -42,9 +43,20 @@ type CoreKeys =
   | "lancer.tables.structure.description.direct.1"
   | "lancer.tables.structure.description.direct.3plus"
   | "lancer.tables.structure.description.trauma"
-  | "lancer.tables.structure.description.glancing";
+  | "lancer.tables.structure.description.glancing"
+  // Overhead
+  | "lancer.tables.overheat.title.irreversible"
+  | "lancer.tables.overheat.title.meltdown"
+  | "lancer.tables.overheat.title.destabilized"
+  | "lancer.tables.overheat.title.shunt"
+  | "lancer.tables.overheat.description.irreversible"
+  | "lancer.tables.overheat.description.meltdown.2"
+  | "lancer.tables.overheat.description.meltdown.1"
+  | "lancer.tables.overheat.description.meltdown.3plus"
+  | "lancer.tables.overheat.description.destabilized"
+  | "lancer.tables.overheat.description.shunt";
 
-export type LocalizeKeys = FlattenKeys<(typeof en)["LANCER-ALT-STRUCTURE"]> | CoreKeys;
+export type LocalizeKeys = FlattenKeys<(typeof en)> | CoreKeys;
 
 export function localize(key: LocalizeKeys) {
   return game.i18n.localize(`LANCER-ALT-STRUCTURE.${key}`);
@@ -79,7 +91,7 @@ export async function runHaseCheck(
 
   const outcome = await handler(actor, result);
   // @ts-expect-error
-  const printGenericCard = /** @type {any} */ (game)?.lancer?.flowSteps?.get("printGenericCard");
+  const printGenericCard = game?.lancer?.flowSteps?.get("printGenericCard");
   if (outcome && printGenericCard)
     await printGenericCard({ actor, data: { ...outcome, tags: [] } });
 }
@@ -98,13 +110,11 @@ export function countOnes(roll: Roll) {
     : 0;
 }
 
-export function rem(stat: "structure"|"stress", actor: LancerActor) {
+export function rem(stat: "structure" | "stress", actor: LancerActor) {
   const cur = actor.system[stat].value;
   const max = actor.system[stat].max;
-  return max -cur;
+  return max - cur;
 }
-
-
 
 export function isLegendaryNpc(actor: LancerActor) {
   return (
@@ -121,12 +131,35 @@ export function isLegendaryNpc(actor: LancerActor) {
 
 export function rollFormula(
   actor: LancerActor,
-  damage: number,
-  formula: string = `${damage}d2kl1`,
+  damage: number
 ) {
+  let formula = getSetting("force_result") ?? `${damage}d6kl1`;
+  if(formula.trim() ==="") {
+    formula = `${damage}d6kl1`;
+  }
   // No need for rebake hacky fix.  :)
   if (isLegendaryNpc(actor)) {
     formula = `{${formula}, ${formula}}kh`;
   }
   return new Roll(formula);
 }
+
+// Non Ultra rebake npcs use a different table.
+export function isRebakeUltra(actor: LancerActor) {
+  if (!actor.is_npc()) {
+    debug("Target is not an NPC - using vanilla rules");
+    return false;
+  }
+  // RAW Kai says ultra use core rules, however trains and such could have > 3 structure/stress so check that too for a core fallback.
+  // They are psuedo-ultras.  I suppose I could check for the utlra's reinforced trait too.
+  if (
+    actor.items.find((x) => x.type === "npc_template" && x.name.toLowerCase().includes("ultra")) ||
+    actor.system.structure.max >= 4 ||
+    actor.system.stress.max >= 4
+  ) {
+    debug("NPC is an Ultra or Ultra-Ish - using vanilla rules");
+    return false;
+  }
+  return true;
+}
+

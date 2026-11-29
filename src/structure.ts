@@ -11,8 +11,9 @@ import {
 import { flows, flowSteps } from "./globals.js";
 import { runStructureAutomation, State, lookupStructureCard } from "./structure/index.js";
 import { MODULE_ID } from "./const.js";
+import "./settings.js";
 
-export const rollStructureTable = async (state: State) => {
+export async function rollStructureTable(state: State) {
   if (!state.data) throw new TypeError(`Structure roll flow data missing!`);
   const actor = state.actor;
   if (!actor.is_mech() && !actor.is_npc()) {
@@ -27,7 +28,7 @@ export const rollStructureTable = async (state: State) => {
   }
 
   let damage = actor.system.structure.max - remStruct;
-  let roll: Roll = await rollFormula(actor, damage, "3").evaluate();
+  let roll: Roll = await rollFormula(actor, damage).evaluate();
   if (roll.total === undefined) return false;
   const result = {
     roll: roll,
@@ -35,20 +36,18 @@ export const rollStructureTable = async (state: State) => {
     total: (roll.total ?? 0).toString(),
   };
   let { title, desc } = lookupStructureCard(result, actor);
-  if(Array.isArray(desc)) {
-    desc = desc[actor.system.structure.value];
-  }
   state.data = {
     type: "structure",
     title,
     desc,
-    remStruct: remStruct,
+    remStruct,
     val: actor.system.structure.value,
     max: actor.system.structure.max,
     roll_str: roll.formula,
     result,
   };
-};
+  return true;
+}
 
 
 export async function baseApplyStructureEffects(state: State) {

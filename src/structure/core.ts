@@ -1,4 +1,4 @@
-import { StructureEntry } from "./type.js";
+import { StructureEntry, StructureTable } from "./type.js";
 import { shindeKudasai } from "./common.js";
 
 const crushingHit: StructureEntry = {
@@ -26,7 +26,7 @@ const glancingBlow: StructureEntry = {
   desc: "lancer.tables.structure.description.glancing",
 }
 
-export const coreStuctureTable = [
+export const coreStuctureTable: StructureTable = [
   crushingHit,
   directHist,
   systemTrauma,

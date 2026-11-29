@@ -3,8 +3,8 @@ import { la } from "../globals.js";
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
 
 const glancingBlow: StructureEntry = {
-  title: "rebake-npc.structure.glancing_blow.title",
-  desc: "rebake-npc.structure.glancing_blow.description",
+  title: "LANCER-ALT-STRUCTURE.rebake-npc.structure.glancing_blow.title",
+  desc: "LANCER-ALT-STRUCTURE.rebake-npc.structure.glancing_blow.description",
   async automation(actor: LancerActor) {
     if(!actor.is_npc()) return;
     const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
@@ -16,8 +16,8 @@ const glancingBlow: StructureEntry = {
 };
 
 const systemFailure: StructureEntry = {
-  title: "rebake-npc.structure.system_failure.title",
-  desc: "rebake-npc.structure.system_failure.description",
+  title: "LANCER-ALT-STRUCTURE.rebake-npc.structure.system_failure.title",
+  desc: "LANCER-ALT-STRUCTURE.rebake-npc.structure.system_failure.description",
   automation(actor: LancerActor) {
     if(!actor.is_npc()) return;
     /**
@@ -30,8 +30,8 @@ const systemFailure: StructureEntry = {
 };
 
 const staggeringHit: StructureEntry = {
-  title: "rebake-npc.structure.staggering_hit.title",
-  desc: "rebake-npc.structure.staggering_hit.description",
+  title: "LANCER-ALT-STRUCTURE.rebake-npc.structure.staggering_hit.title",
+  desc: "LANCER-ALT-STRUCTURE.rebake-npc.structure.staggering_hit.description",
   automation(actor: LancerActor) {
     if(!actor.is_npc()) return;
     /**
@@ -43,8 +43,8 @@ const staggeringHit: StructureEntry = {
 };
 
 const targetDestroyed: StructureEntry = {
-  title: "rebake-npc.structure.target_destroyed.title",
-  desc: "rebake-npc.structure.target_destroyed.description",
+  title: "LANCER-ALT-STRUCTURE.rebake-npc.structure.target_destroyed.title",
+  desc: "LANCER-ALT-STRUCTURE.rebake-npc.structure.target_destroyed.description",
   automation(actor: LancerActor) {
     if(!actor.is_npc()) return;
     /**

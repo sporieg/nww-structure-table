@@ -5,8 +5,8 @@ import { showSystemTraumaDialog, destroyItem } from "./common.js";
 import { State, StructureEntry } from "./type.js";
 
 const glancingBlow: StructureEntry = {
-  title: "nww-mech.structure.glancingBlow.title",
-  desc: "nww-mech.structure.glancingBlow.description",
+  title: "LANCER-ALT-STRUCTURE.nww-mech.structure.glancingBlow.title",
+  desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.glancingBlow.description",
   automation(actor) {
     if(!actor.is_mech()) return;
     const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
@@ -41,8 +41,8 @@ const glancingBlow: StructureEntry = {
 }
 
 const systemTrauma: StructureEntry = {
-  title: "nww-mech.structure.systemTrauma.title",
-  desc: "nww-mech.structure.systemTrauma.description",
+  title: "LANCER-ALT-STRUCTURE.nww-mech.structure.systemTrauma.title",
+  desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.systemTrauma.description",
   automation(actor: LancerActor) {
     if(!actor.is_mech()) return;
     la().startChoiceCard({
@@ -81,8 +81,8 @@ const systemTrauma: StructureEntry = {
 }
 
 const directHist: StructureEntry = {
-  title: "nww-mech.structure.directHit.title",
-  desc: "nww-mech.structure.directHit.description",
+  title: "LANCER-ALT-STRUCTURE.nww-mech.structure.directHit.title",
+  desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.directHit.description",
   automation(actor: LancerActor) {
     if(!actor.is_mech()) return;
     la().startChoiceCard({
@@ -114,8 +114,8 @@ const directHist: StructureEntry = {
 }
 
 const crushingHit: StructureEntry = {
-  title: "nww-mech.structure.crushingHit.title",
-  desc: "nww-mech.structure.crushingHit.description",
+  title: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.title",
+  desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.description",
   automation(actor: LancerActor, state: State) {
     if(!actor.is_mech()) return;
     const difficulty = actor.system.structure.max - rem("structure", actor);
@@ -125,7 +125,7 @@ const crushingHit: StructureEntry = {
     });
     runHaseCheck(actor, "hull", difficulty, async function (actor, outcome: Record<string, any>) {
       if (outcome.passed) {
-        return { title: "nww-mech.structure.crushingHit.title", description: "Not Destroyed" };
+        return { title: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.title", description: "Not Destroyed" };
       }
       await actor.update({
         "system.structure.value": 0,

@@ -36,6 +36,7 @@
   },
   "include": [
     "./src/**/*.ts",
+    "./src/**/*.d.ts",
     "./lib/lancer-automations/types.d.ts"
   ]
 }

@@ -8,6 +8,10 @@
       "emphasize_multiple_ones": {
         "name": "Emphasize multiple ones",
         "hint": "Relevant structure/stress rolls will display \"Multiple Ones\" instead of just \"1\" for their results."
+      },
+      "force_result": {
+        "name": "Force result",
+        "hint": "Force a certain type of roll. Useful for testing.   e.g 3, 2d1, etc"
       }
     }
   },
