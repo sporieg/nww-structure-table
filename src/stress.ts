@@ -6,7 +6,6 @@ import {
   voidState,
   rollFormula, countOnes
 } from "./extensions.js";
-import { MODULE_ID } from "./const.js";
 import { lookupOverheatEntry, State } from "./stress/index.js";
 import { flows, flowSteps } from "./globals.js";
 
@@ -22,7 +21,7 @@ async function rollOverheatTable(state: State): Promise<boolean> {
     // Always exposed for a one stress npc.
     state.data = {
       type: "overheat",
-      ...lookupOverheatEntry({ total: "3" }, actor),
+      ...lookupOverheatEntry(3, actor),
       remStress: 1,
       val: actor.system.stress.value,
       max: actor.system.stress.max,
@@ -40,7 +39,9 @@ async function rollOverheatTable(state: State): Promise<boolean> {
     tt: await roll.getTooltip(),
     total: (roll.total ?? 0).toString(),
   };
-  let { title, desc } = lookupOverheatEntry(result, actor);
+  let one_count = countOnes(roll);
+  let rollLook = one_count > 1 ? 0 : roll.total;
+  let { title, desc } = lookupOverheatEntry(rollLook, actor);
   state.data = {
     type: "overheat",
     title,
@@ -88,25 +89,26 @@ Hooks.once(
   "lancer.registerFlows",
   (flowSteps: Map<string, Step<any, any> | Flow<any>>, flows: Map<string, typeof Flow<any>>) => {
     const stressFlow = flows.get("OverheatFlow");
-    flowSteps.set("overheatInsertEngCheckButton", voidState);
     flowSteps.set("rollOverheatTable", rollOverheatTable);
-    flowSteps.set(`${MODULE_ID}:applyStructureEffects`, voidState);
+    //flowSteps.set(`${MODULE_ID}:applyStructureEffects`, voidState);
     /**
      * Adjust the structure flow by changing how the card is assembled.
      */
-    stressFlow.insertStepBefore("printOverheatCard", `${MODULE_ID}:applyStructureEffects`);
+    //stressFlow.insertStepBefore("printOverheatCard", `${MODULE_ID}:applyStructureEffects`);
   }
 );
 /**
  * LA steps are replaced after.
  */
 Hooks.once("ready", async () => {
+
+  flowSteps().set("baseApplyStressEffects", voidState);
+  flowSteps().set("overheatInsertEngCheckButton", voidState);
   console.table(
     flows()
       .get("OverheatFlow")
       .steps.map((s) => {
-        return [s, flowSteps().get(s)];
-      }),
+      return [s, flowSteps().get(s)];
+    }),
   );
-  flowSteps().set("baseApplyStressEffects", voidState);
 });

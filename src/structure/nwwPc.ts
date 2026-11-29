@@ -3,11 +3,16 @@ import { pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
 import { la } from "../globals.js";
 import { showSystemTraumaDialog, destroyItem } from "./common.js";
 import { State, StructureEntry } from "./type.js";
+import { effects } from "../const.js";
 
 const glancingBlow: StructureEntry = {
   title: "LANCER-ALT-STRUCTURE.nww-mech.structure.glancingBlow.title",
   desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.glancingBlow.description",
   automation(actor) {
+    /*
+     * Emergency systems kick in and stabilize your mech. However, choose your mech is either
+     * @Compendium[world.status-items.Slowed] or @Compendium[world.status-items.Impaired].
+     */
     if(!actor.is_mech()) return;
     const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
     la().startChoiceCard({
@@ -22,7 +27,7 @@ const glancingBlow: StructureEntry = {
           async callback() {
             await la().applyEffectsToTokens({
               tokens,
-              effectNames: ["slowed"],
+              effectNames: [effects.slow],
             });
           },
         },
@@ -31,7 +36,7 @@ const glancingBlow: StructureEntry = {
           async callback() {
             await la().applyEffectsToTokens({
               tokens,
-              effectNames: ["impaired"],
+              effectNames: [effects.impaired],
             });
           },
         },
@@ -44,6 +49,10 @@ const systemTrauma: StructureEntry = {
   title: "LANCER-ALT-STRUCTURE.nww-mech.structure.systemTrauma.title",
   desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.systemTrauma.description",
   automation(actor: LancerActor) {
+    /*
+     * Choose @Compendium[world.status-items.Jammed] or Trauma: Destroy a weapon or system of your
+     * choice.
+     */
     if(!actor.is_mech()) return;
     la().startChoiceCard({
       text: "Label",
@@ -58,7 +67,7 @@ const systemTrauma: StructureEntry = {
             const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
             await la().applyEffectsToTokens({
               tokens,
-              effectNames: ["jammed"],
+              effectNames: [effects.jammed],
             });
           },
         },
@@ -80,10 +89,16 @@ const systemTrauma: StructureEntry = {
   }
 }
 
-const directHist: StructureEntry = {
+const directHit: StructureEntry = {
   title: "LANCER-ALT-STRUCTURE.nww-mech.structure.directHit.title",
   desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.directHit.description",
   automation(actor: LancerActor) {
+    /*
+     * Choose @Compendium[world.status-items.Stunned] or or suffer the downsides of Brace until the
+     * end of your next turn, which cannot be prevented or removed in any way (i.e., you cannot take
+     * reactions until the end of your next turn and on that turn, you can only take one quick
+     * action – you cannot OVERCHARGE, move normally, take full actions, or take free actions)
+     */
     if(!actor.is_mech()) return;
     la().startChoiceCard({
       text: "Label",
@@ -98,7 +113,7 @@ const directHist: StructureEntry = {
             const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
             await la().applyEffectsToTokens({
               tokens,
-              effectNames: ["stunned"],
+              effectNames: [effects.stunned],
             });
           },
         },
@@ -116,7 +131,15 @@ const directHist: StructureEntry = {
 const crushingHit: StructureEntry = {
   title: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.title",
   desc: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.description",
-  automation(actor: LancerActor, state: State) {
+  async automation(actor: LancerActor, state: State) {
+    /*
+     * Choose @Compendium[world.status-items.Stunned] or or suffer the downsides of Brace until the
+     * end of your next turn, which cannot be prevented or removed in any way (i.e., you cannot take
+     * reactions until the end of your next turn and on that turn, you can only take one quick
+     * action – you cannot OVERCHARGE, move normally, take full actions, or take free actions).
+     * Additionally, Roll a <strong>HULL</strong> check or destroyed. Each lost Structure adds one
+     * difficulty. On a success, treat it as a single 1
+     */
     if(!actor.is_mech()) return;
     const difficulty = actor.system.structure.max - rem("structure", actor);
     pushEmbedButton(state, {
@@ -125,13 +148,14 @@ const crushingHit: StructureEntry = {
     });
     runHaseCheck(actor, "hull", difficulty, async function (actor, outcome: Record<string, any>) {
       if (outcome.passed) {
+        directHit.automation(actor, state);
         return { title: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.title", description: "Not Destroyed" };
       }
       await actor.update({
         "system.structure.value": 0,
         "system.hp.value": actor.system.hp.value - actor.system.hp.max,
       });
-      return true;
+      return { title: "LANCER-ALT-STRUCTURE.nww-mech.structure.crushingHit.title", description: "Time to say bye, BOOM!" };
     });
   }
 }
@@ -140,8 +164,8 @@ export const pcEntries: StructureEntry[] = [
   // 0 — Crushing Hit
   crushingHit,
   // 1–2 — Direct Hit
-  directHist,
-  directHist,
+  directHit,
+  directHit,
   // 3–4 — System Trauma
   systemTrauma,
   systemTrauma,

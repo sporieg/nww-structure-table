@@ -34,10 +34,9 @@ export const runOverheatAutomation = (
 };
 
 export function lookupOverheatEntry(
-  result: Pick<State["data"]["result"], "total">,
+  overheatRoll: number,
   actor: LancerActor,
 ): Pick<InternalOverheatEnty, "title" | "desc"> {
-  const overheatRoll = parseInt(result.total);
   let { title, desc } = (() => {
     if (isRebakeUltra(actor)) {
       return coreOverheatTable[overheatRoll];

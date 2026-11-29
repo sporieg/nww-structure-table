@@ -35,7 +35,9 @@ export async function rollStructureTable(state: State) {
     tt: await roll.getTooltip(),
     total: (roll.total ?? 0).toString(),
   };
-  let { title, desc } = lookupStructureCard(result, actor);
+  let one_count = countOnes(roll);
+  let rollLook = one_count > 1 ? 0 : roll.total;
+  let { title, desc } = lookupStructureCard(rollLook, actor);
   state.data = {
     type: "structure",
     title,
@@ -49,14 +51,9 @@ export async function rollStructureTable(state: State) {
   return true;
 }
 
-
 export async function baseApplyStructureEffects(state: State) {
   let [actor, _data, roll] = guard(state);
   if (!actor || !roll) return true;
-  let one_count = countOnes(roll);
-  if (one_count > 1) {
-    return true;
-  }
   await runStructureAutomation(state.data.title, actor, state)
   return true;
 }
@@ -89,8 +86,9 @@ Hooks.once(
      * After that, reword the card normally.
      */
     flowSteps.set("rollStructureTable", rollStructureTable);
-    flowSteps.set(`${MODULE_ID}:applyStructureEffects`, baseApplyStructureEffects);
-    structureFlow.insertStepBefore("printStructureCard", `${MODULE_ID}:applyStructureEffects`);
+    let applyKey = `${MODULE_ID}:applyStructureEffects`;
+    flowSteps.set(applyKey, baseApplyStructureEffects);
+    structureFlow.insertStepBefore("printStructureCard", applyKey);
   },
 );
 

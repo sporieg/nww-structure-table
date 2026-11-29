@@ -1,6 +1,6 @@
 import { LancerActor, FlowState, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import en from "../language/en.json";
-import { la } from "./globals.js";
+import { la, flowSteps } from "./globals.js";
 import { debug } from "./log.js";
 import { getSetting } from "./settings.js";
 
@@ -59,7 +59,7 @@ type CoreKeys =
 export type LocalizeKeys = FlattenKeys<(typeof en)> | CoreKeys;
 
 export function localize(key: LocalizeKeys) {
-  return game.i18n.localize(`LANCER-ALT-STRUCTURE.${key}`);
+  return game.i18n.localize(key);
 }
 
 export function altStructButton({ flowType, actorUuid, icon, label, attrs = {} }) {
@@ -90,10 +90,19 @@ export async function runHaseCheck(
   if (!result.completed) return;
 
   const outcome = await handler(actor, result);
-  // @ts-expect-error
-  const printGenericCard = game?.lancer?.flowSteps?.get("printGenericCard");
-  if (outcome && printGenericCard)
-    await printGenericCard({ actor, data: { ...outcome, tags: [] } });
+  const printGenericCard = flowSteps().get("printGenericCard");
+  if (outcome && printGenericCard){
+    if (outcome.title) outcome.title = game.i18n.localize(outcome.title);
+    if (outcome.description) outcome.description = game.i18n.localize(outcome.description);
+    const state: FlowState<LancerFlowState.GenericData> = {
+      name: "HASE Result",
+      currentStep: "printGenericCard",
+      item: null,
+      actor,
+      data: { ...outcome, tags: [] }
+    }
+    await printGenericCard(state);
+  }
 }
 
 export function countOnes(roll: Roll) {

@@ -1,1 +1,42 @@
 export const MODULE_ID = "nww-lancer-alt-structure" as const;
+
+Object.fromEntries(CONFIG.statusEffects.map(s => [s.id, s.id]))
+// Object.fromEntries(CONFIG.statusEffects.map(s => [s.id, s]))
+export const effects = {
+  "immobilized": "immobilized",
+  "impaired": "impaired",
+  "jammed": "jammed",
+  "lockon": "lockon",
+  "shredded": "shredded",
+  "slow": "slow",
+  "stunned": "stunned",
+  "dangerzone": "dangerzone",
+  "downandout": "downandout",
+  "engaged": "engaged",
+  "exposed": "exposed",
+  "hidden": "hidden",
+  "invisible": "invisible",
+  "intangible": "intangible",
+  "prone": "prone",
+  "shutdown": "shutdown",
+  "bolster": "bolster",
+  "npc_tier_1": "npc_tier_1",
+  "npc_tier_2": "npc_tier_2",
+  "npc_tier_3": "npc_tier_3",
+  "flying": "flying",
+  "grappled": "grappled",
+  "resistance_burn": "resistance_burn",
+  "resistance_energy": "resistance_energy",
+  "resistance_explosive": "resistance_explosive",
+  "resistance_heat": "resistance_heat",
+  "resistance_kinetic": "resistance_kinetic",
+  "cover_hard": "cover_hard",
+  "cover_soft": "cover_soft",
+  "blind": "blind",
+  "burn": "burn",
+  "overshield": "overshield",
+  "reactor_meltdown": "reactor_meltdown",
+  "core_power_active": "core_power_active",
+  "mia": "mia",
+  "cascading": "cascading"
+} as const;

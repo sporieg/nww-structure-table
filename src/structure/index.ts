@@ -12,14 +12,13 @@ type InternalStuctureEnty = { title: string; desc: string; automation?: Automati
  * Our titles and descriptions are set in stone from the role.
  * Do not mutate after this step, we rely on the title key for automations.
  * If automations are off :shrug:
- * @param result
+ * @param structRoll
  * @param actor
  */
 export function lookupStructureCard(
-  result: State["data"]["result"],
+  structRoll: number,
   actor: LancerActor,
 ): Pick<InternalStuctureEnty, "title" | "desc"> {
-  const structRoll = parseInt(result.total);
   // Ultra's should use core table.
   let { title, desc } = (() => {
     if (isRebakeUltra(actor)) {
