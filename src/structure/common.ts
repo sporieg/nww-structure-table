@@ -312,3 +312,14 @@ export async function showSystemTraumaDialog(
     }).render(true);
   });
 }
+
+/**
+ * Kill the crab
+ * @param actor
+ */
+export async function shindeKudasai(actor: LancerActor) {
+  await actor.update({
+    "system.hp.value": actor.system.hp.value - actor.system.hp.max,
+    "system.structure.value": 0,
+  });
+}

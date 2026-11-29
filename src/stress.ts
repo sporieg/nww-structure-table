@@ -4,7 +4,7 @@ import {
   Step,
   Flow,
 } from "foundryvtt-lancer/lancer-system.js";
-import { _runHaseCheck, isValidTarget, localize, pushEmbedButton, guard, voidState } from "./extensions.js";
+import { runHaseCheck, isValidTarget, localize, pushEmbedButton, guard, voidState } from "./extensions.js";
 import { MODULE_ID } from "./const.js";
 
 type State = FlowState<LancerFlowState.OverheatRollData>;
@@ -101,7 +101,7 @@ export async function replaceEngineeringCheckButton(state: State) {
       label: `ENGINEERING with ${difficulty} Difficulty`,
       actorUuid: actor.uuid
     })
-    await _runHaseCheck(actor, "eng", difficulty, async function(actor, outcome: Record<string, any>) {
+    await runHaseCheck(actor, "eng", difficulty, async function(actor, outcome: Record<string, any>) {
       const title = state.data.title;
       if(outcome.passed) {
         return { title, description: "No Meltdown" };

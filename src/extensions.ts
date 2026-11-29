@@ -1,6 +1,5 @@
 import { LancerActor, FlowState, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import en from "../language/en.json";
-import { debug } from "./log.js";
 import { la } from "./globals";
 
 type AllowedRollData = LancerFlowState.OverheatRollData | LancerFlowState.PrimaryStructureRollData;
@@ -22,18 +21,6 @@ export function isValidTarget(actor: LancerActor) {
   return actor.is_mech() || actor.is_npc();
 }
 
-// Non Ultra rebake npcs use a different table.
-export function rebakeNpcs(actor: LancerActor) {
-  if (!actor.is_npc()) {
-    debug("Target is not an NPC - using vanilla rules")
-    return false;
-  }
-  if (actor.items.find(x => x.type === "npc_template" && x.name.toLowerCase().includes("ultra"))) {
-    debug("NPC is an Ultra - using vanilla rules")
-    return false;
-  }
-  return true;
-}
 
 export type FlattenKeys<T, Prefix extends string = ""> = T extends string
   ? Prefix
@@ -45,7 +32,19 @@ export type FlattenKeys<T, Prefix extends string = ""> = T extends string
       }[keyof T]
     : never;
 
-export type LocalizeKeys = FlattenKeys<(typeof en)["LANCER-ALT-STRUCTURE"]>;
+type CoreKeys =
+  | "lancer.tables.structure.title.crushing"
+  | "lancer.tables.structure.title.direct"
+  | "lancer.tables.structure.title.trauma"
+  | "lancer.tables.structure.title.glancing"
+  | "lancer.tables.structure.description.crushing"
+  | "lancer.tables.structure.description.direct.2"
+  | "lancer.tables.structure.description.direct.1"
+  | "lancer.tables.structure.description.direct.3plus"
+  | "lancer.tables.structure.description.trauma"
+  | "lancer.tables.structure.description.glancing";
+
+export type LocalizeKeys = FlattenKeys<(typeof en)["LANCER-ALT-STRUCTURE"]> | CoreKeys;
 
 export function localize(key: LocalizeKeys) {
   return game.i18n.localize(`LANCER-ALT-STRUCTURE.${key}`);
@@ -61,14 +60,13 @@ export function altStructButton({ flowType, actorUuid, icon, label, attrs = {} }
   );
 }
 
+// This button does nothing other than look nice.
 export function pushEmbedButton(state: FlowState<any>, opts) {
   state.data.embedButtons = state.data.embedButtons || [];
   state.data.embedButtons.push(altStructButton(opts));
 }
 
-
-
-export async function _runHaseCheck(
+export async function runHaseCheck(
   actor: LancerActor,
   checkType: "hull" | "eng" = "hull",
   difficulty: number,
@@ -100,6 +98,14 @@ export function countOnes(roll: Roll) {
     : 0;
 }
 
+export function rem(stat: "structure"|"stress", actor: LancerActor) {
+  const cur = actor.system[stat].value;
+  const max = actor.system[stat].max;
+  return max -cur;
+}
+
+
+
 export function isLegendaryNpc(actor: LancerActor) {
   return (
     actor.is_npc() &&
@@ -113,8 +119,11 @@ export function isLegendaryNpc(actor: LancerActor) {
   );
 }
 
-
-export function rollFormula(actor: LancerActor, damage: number, formula: string = `${damage}d2kl1`) {
+export function rollFormula(
+  actor: LancerActor,
+  damage: number,
+  formula: string = `${damage}d2kl1`,
+) {
   // No need for rebake hacky fix.  :)
   if (isLegendaryNpc(actor)) {
     formula = `{${formula}, ${formula}}kh`;

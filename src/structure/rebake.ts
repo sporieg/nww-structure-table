@@ -1,4 +1,4 @@
-import { StructureEntry } from "../structure.js";
+import { StructureEntry } from "./type.js";
 import { la } from "../globals.js";
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
 

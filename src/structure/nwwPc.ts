@@ -1,8 +1,8 @@
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
-import { _runHaseCheck} from "../extensions.js";
-import { Automation, StructureEntry } from "../structure.js";
+import { pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
 import { la } from "../globals.js";
 import { showSystemTraumaDialog, destroyItem } from "./common.js";
+import { State, StructureEntry } from "./type.js";
 
 const glancingBlow: StructureEntry = {
   title: "nww-mech.structure.glancingBlow.title",
@@ -98,7 +98,7 @@ const directHist: StructureEntry = {
             const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
             await la().applyEffectsToTokens({
               tokens,
-              effectNames: ["Stunned"],
+              effectNames: ["stunned"],
             });
           },
         },
@@ -116,12 +116,23 @@ const directHist: StructureEntry = {
 const crushingHit: StructureEntry = {
   title: "nww-mech.structure.crushingHit.title",
   desc: "nww-mech.structure.crushingHit.description",
-  automation(actor: LancerActor) {
+  automation(actor: LancerActor, state: State) {
     if(!actor.is_mech()) return;
-    /**
-     * Do directHit, then
-     * Santity check for mulitple ones then hull check or kill the crab.
-     */
+    const difficulty = actor.system.structure.max - rem("structure", actor);
+    pushEmbedButton(state, {
+      label: `Hull Check. ${difficulty} difficulty`,
+      actorUuid: actor.uuid,
+    });
+    runHaseCheck(actor, "hull", difficulty, async function (actor, outcome: Record<string, any>) {
+      if (outcome.passed) {
+        return { title: "nww-mech.structure.crushingHit.title", description: "Not Destroyed" };
+      }
+      await actor.update({
+        "system.structure.value": 0,
+        "system.hp.value": actor.system.hp.value - actor.system.hp.max,
+      });
+      return true;
+    });
   }
 }
 
