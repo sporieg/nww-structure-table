@@ -14,26 +14,26 @@ function stressTableDescriptions(roll: number): { title: string; description: st
     // Used for multiple ones
     case 0:
       return {
-        title: localize("StressDescriptions.criticalFail.title"),
-        description: localize("StressDescriptions.criticalFail.description"),
+        title: localize("nww-mech.stress.criticalFail.title"),
+        description: localize("nww-mech.stress.criticalFail.description"),
       };
     case 1:
     case 2:
       return {
-        title: localize("StressDescriptions.meltdown.title"),
-        description: localize("StressDescriptions.meltdown.description"),
+        title: localize("nww-mech.stress.meltdown.title"),
+        description: localize("nww-mech.stress.meltdown.description"),
       };
     case 3:
     case 4:
       return {
-        title: localize("StressDescriptions.powerFail.title"),
-        description: localize("StressDescriptions.powerFail.description"),
+        title: localize("nww-mech.stress.powerFail.title"),
+        description: localize("nww-mech.stress.powerFail.description"),
       };
     case 5:
     case 6:
       return {
-        title: localize("StressDescriptions.emergencyShunt.title"),
-        description: localize("StressDescriptions.emergencyShunt.description"),
+        title: localize("nww-mech.stress.emergencyShunt.title"),
+        description: localize("nww-mech.stress.emergencyShunt.description"),
       };
   }
   return null;

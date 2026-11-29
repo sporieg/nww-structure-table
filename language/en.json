@@ -1,6 +1,5 @@
 {
-  "LANCER-ALT-STRUCTURE": {
-    "multiple_ones": "Multiple Ones",
+  "nww-lancer-alt-structure": {
     "settings": {
       "debug_logging": {
         "name": "Debug logging",
@@ -19,7 +18,11 @@
           "enableAndMask": "Enabled, and change its name"
         }
       }
-    },
+
+    }
+  },
+  "LANCER-ALT-STRUCTURE": {
+    "multiple_ones": "Multiple Ones",
     "nww-mech": {
       "structure": {
         "glancingBlow": {
@@ -32,11 +35,11 @@
         },
         "directHit": {
           "title": "Direct Hit",
-          "description": "Choose @Compendium[world.status-items.Stunned] or Trauma: Destroy a weapon or system of your choice"
+          "description": "Choose @Compendium[world.status-items.Stunned] or or suffer the downsides of Brace until the end of your next turn, which cannot be prevented or removed in any way (i.e., you cannot take reactions until the end of your next turn and on that turn, you can only take one quick action – you cannot OVERCHARGE, move normally, take full actions, or take free actions)"
         },
         "crushingHit": {
           "title": "Crushing Hit",
-          "description": "Roll a <strong>HULL</strong> check or destroyed. Each lost Structure adds one difficulty. On a success, treat it as a single 1"
+          "description": "Choose @Compendium[world.status-items.Stunned] or or suffer the downsides of Brace until the end of your next turn, which cannot be prevented or removed in any way (i.e., you cannot take reactions until the end of your next turn and on that turn, you can only take one quick action – you cannot OVERCHARGE, move normally, take full actions, or take free actions).  \n Additionally, Roll a <strong>HULL</strong> check or destroyed. Each lost Structure adds one difficulty. On a success, treat it as a single 1"
         }
       },
       "stress": {

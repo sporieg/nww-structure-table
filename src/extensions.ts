@@ -1,14 +1,9 @@
 import { LancerActor, FlowState, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import en from "../language/en.json";
-
-type LocalizeKeys = keyof (typeof en)["LANCER-ALT-STRUCTURE"] extends infer S
-  ? S extends keyof (typeof en)["LANCER-ALT-STRUCTURE"]
-    ? `${S & string}.${keyof (typeof en)["LANCER-ALT-STRUCTURE"][S] & string}.${"title" | "description"}`
-    : never
-  : never;
+import { debug } from "./log.js";
 
 type AllowedRollData = LancerFlowState.OverheatRollData | LancerFlowState.PrimaryStructureRollData;
-export const voidState = async (_state: unknown) => true
+export const voidState = async (_state: unknown) => true;
 export function guard<T extends AllowedRollData = AllowedRollData>(
   state: FlowState<T>,
 ): [false, false, false] | [LancerActor, T, Roll] {
@@ -22,15 +17,36 @@ export function guard<T extends AllowedRollData = AllowedRollData>(
   return [actor, state.data, result.roll];
 }
 
-// Only run on Player characters, NPC's get other mod rules.
 export function isValidTarget(actor: LancerActor) {
-  if (actor.is_npc()) {
-    console.log("Target is not an PC - using vanilla rules");
-  }
-  return actor.is_mech();
+  return actor.is_mech() || actor.is_npc();
 }
 
-export function localize(key: LocalizeKeys) {
+// Non Ultra rebake npcs use a different table.
+export function rebakeNpcs(actor: LancerActor) {
+  if (!actor.is_npc()) {
+    debug("Target is not an NPC - using vanilla rules")
+    return false;
+  }
+  if (actor.items.find(x => x.type === "npc_template" && x.name.toLowerCase().includes("ultra"))) {
+    debug("NPC is an Ultra - using vanilla rules")
+    return false;
+  }
+  return true;
+}
+
+type FlattenKeys<T, Prefix extends string = ""> = T extends string
+  ? Prefix
+  : T extends object
+    ? {
+        [K in keyof T]: K extends string
+          ? FlattenKeys<T[K], Prefix extends "" ? K : `${Prefix}.${K}`>
+          : never;
+      }[keyof T]
+    : never;
+
+export type LocalizeKeys = FlattenKeys<(typeof en)["LANCER-ALT-STRUCTURE"]>;
+
+export function localize(key: LocalizeKeys|string) {
   return game.i18n.localize(`LANCER-ALT-STRUCTURE.${key}`);
 }
 
@@ -50,7 +66,8 @@ export function pushEmbedButton(state: FlowState<any>, opts) {
 }
 
 export function la(): LancerAutomationsAPI {
-  return game.modules.get("lancer-automations") as unknown as LancerAutomationsAPI;
+  // @ts-ignore
+  return game.modules.get("lancer-automations").api as unknown as LancerAutomationsAPI;
 }
 
 export async function _runHaseCheck(
@@ -59,8 +76,9 @@ export async function _runHaseCheck(
   difficulty: number,
   handler: (actor: LancerActor, result: Record<string, any>) => Promise<any>,
 ) {
-  const result = await la()
-    .api.executeStatRoll(actor, checkType, "Check or Ope", 10, { difficulty });
+  const result = await la().executeStatRoll(actor, checkType, "Check or Ope", 10, {
+    difficulty,
+  });
   if (!result.completed) return;
 
   const outcome = await handler(actor, result);
@@ -82,4 +100,26 @@ export function countOnes(roll: Roll) {
   return dice.terms[0] instanceof foundry.dice.terms.Die
     ? dice.terms[0].results.filter((result) => result.result === 1).length
     : 0;
+}
+
+export function isLegendaryNpc(actor: LancerActor) {
+  return (
+    actor.is_npc() &&
+    actor.items.some((item) =>
+      [
+        "npcf_legendary_ultra",
+        "npcf_legendary_veteran",
+        "npc-rebake_npcf_legendary_ultra",
+      ].includes(item.system.lid),
+    )
+  );
+}
+
+
+export function rollFormula(actor: LancerActor, damage: number, formula: string = `${damage}d2kl1`) {
+  // No need for rebake hacky fix.  :)
+  if (isLegendaryNpc(actor)) {
+    formula = `{${formula}, ${formula}}kh`;
+  }
+  return new Roll(formula);
 }

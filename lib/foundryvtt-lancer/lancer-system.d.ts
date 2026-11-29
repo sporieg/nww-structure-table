@@ -71,19 +71,6 @@ export declare class Flow<StateData> {
    * @param data Initial data for the specific flow to populate its state.data.
    */
   begin(data?: StateData): Promise<boolean>;
-  /**
-   * Generate a JSON string representing this Flow instance.
-   * This is a generic implementation, some Flows will reimplement as needed.
-   * @returns JSON string representing this Flow instance.
-   */
-  serialize(): string;
-  /**
-   * Consume a serialized Flow state JSON to create a hydrated Flow instance
-   * This is a generic implementation, some Flows will reimplement as needed.
-   * @param json Serialized JSON string of the flow.
-   * @returns A new Flow constructed from the JSON data.
-   */
-  static deserialize(json: string): Flow<any>;
 }
 
 
@@ -91,10 +78,11 @@ export declare class Flow<StateData> {
 /**
  * Extend the Actor class for Lancer Actors.
  */
-export declare class LancerActor { //extends Actor {
+export declare class LancerActor extends Actor {
   system: LancerActorSystem;
   uuid: UUIDRef
   static DEFAULT_ICON: string;
+  getActiveTokens(linked?: boolean, document?: boolean): any[];
   _configure(options: unknown): void;
   /**
    * Want to preserve our arrays, so we use full_update_data to hydrate our update data

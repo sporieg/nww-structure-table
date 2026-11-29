@@ -1,3 +1,7 @@
 export function debug(message?: any, ...optionalParams: any[]) {
-  console.log(`NWW-STRUCTURE | ${message}`, ...optionalParams);
+  console.debug(`NWW-STRUCTURE | ${message}`, ...optionalParams);
+}
+
+export function error(message?: any, ...optionalParams: any[]) {
+  console.error(`NWW-STRUCTURE | ${message}`, ...optionalParams);
 }
