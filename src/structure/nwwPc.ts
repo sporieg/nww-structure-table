@@ -1,5 +1,5 @@
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
-import { pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
+import { applyEffect, pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
 import { la } from "../globals.js";
 import { showSystemTraumaDialog, destroyItem } from "./common.js";
 import { State, StructureEntry } from "./type.js";
@@ -14,7 +14,6 @@ const glancingBlow: StructureEntry = {
      * @Compendium[world.status-items.Slowed] or @Compendium[world.status-items.Impaired].
      */
     if(!actor.is_mech()) return;
-    const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
     la().startChoiceCard({
       text: "Label",
       mode: "or",
@@ -25,19 +24,13 @@ const glancingBlow: StructureEntry = {
         {
           text: "Slowed",
           async callback() {
-            await la().applyEffectsToTokens({
-              tokens,
-              effectNames: [effects.slow],
-            });
+            await applyEffect(actor, effects.slow);
           },
         },
         {
           text: "Impaired",
           async callback() {
-            await la().applyEffectsToTokens({
-              tokens,
-              effectNames: [effects.impaired],
-            });
+            await applyEffect(actor, effects.impaired);
           },
         },
       ],
@@ -64,11 +57,7 @@ const systemTrauma: StructureEntry = {
         {
           text: "Jammed",
           async callback() {
-            const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-            await la().applyEffectsToTokens({
-              tokens,
-              effectNames: [effects.jammed],
-            });
+            await applyEffect(actor, effects.jammed);
           },
         },
         {
@@ -110,11 +99,7 @@ const directHit: StructureEntry = {
         {
           text: "Stunned",
           async callback() {
-            const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-            await la().applyEffectsToTokens({
-              tokens,
-              effectNames: [effects.stunned],
-            });
+            await applyEffect(actor, effects.stunned);
           },
         },
         {

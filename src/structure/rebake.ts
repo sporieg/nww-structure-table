@@ -1,5 +1,5 @@
 import { StructureEntry } from "./type.js";
-import { la } from "../globals.js";
+import { applyEffect } from "../extensions.js";
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
 
 const glancingBlow: StructureEntry = {
@@ -11,11 +11,7 @@ const glancingBlow: StructureEntry = {
      * @Compendium[world.status-items.Impaired] until the end of their next turn.
      */
     if(!actor.is_npc()) return;
-    const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-    await la().applyEffectsToTokens({
-      tokens,
-      effectNames: ["impaired"],
-    });
+    await applyEffect(actor, "impaired");
   },
 };
 

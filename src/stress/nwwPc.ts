@@ -1,17 +1,7 @@
-import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
-import { pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
+import { applyEffect, pushEmbedButton, rem, runHaseCheck } from "../extensions.js";
 import { OverheatEntry, OverheatTable } from "./types.js";
 import { la } from "../globals.js";
 import { effects } from "../const.js";
-
-async function applyEffect(actor: LancerActor, effectName: string) {
-  const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-  if (la().checkEffectImmunities(actor, effectName).length > 0) return;
-  await la().applyEffectsToTokens({
-    tokens,
-    effectNames: [effectName],
-  });
-}
 
 const criticalFail: OverheatEntry ={
   title: "LANCER-ALT-STRUCTURE.nww-mech.stress.criticalFail.title",
@@ -92,12 +82,7 @@ const emergencyShunt: OverheatEntry = {
      * @Compendium[world.status-items.Impaired] until the end of your next turn.
      */
     if(!actor.is_mech()) return;
-    const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
-    if(la().checkEffectImmunities(actor, effects.impaired).length > 0) return;
-    await la().applyEffectsToTokens({
-      tokens,
-      effectNames: [effects.impaired],
-    });
+    await applyEffect(actor, effects.impaired);
   }
 }
 

@@ -23,6 +23,15 @@ export function isValidTarget(actor: LancerActor) {
   return actor.is_mech() || actor.is_npc();
 }
 
+export async function applyEffect(actor: LancerActor, effectName: string) {
+  const tokens = actor.getActiveTokens ? actor.getActiveTokens() : [];
+  if (la().checkEffectImmunities(actor, effectName).length > 0) return;
+  await la().applyEffectsToTokens({
+    tokens,
+    effectNames: [effectName],
+  });
+}
+
 export type FlattenKeys<T, Prefix extends string = ""> = T extends string
   ? Prefix
   : T extends object
