@@ -13,3 +13,8 @@ export const flows = (): Map<string, typeof Flow<any>> => {
   // @ts-ignore
   return game.lancer.flows
 }
+
+export function la(): LancerAutomationsAPI {
+  // @ts-ignore
+  return game.modules.get("lancer-automations").api as unknown as LancerAutomationsAPI;
+}

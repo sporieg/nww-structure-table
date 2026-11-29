@@ -1,6 +1,7 @@
 import { LancerActor, FlowState, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import en from "../language/en.json";
 import { debug } from "./log.js";
+import { la } from "./globals";
 
 type AllowedRollData = LancerFlowState.OverheatRollData | LancerFlowState.PrimaryStructureRollData;
 export const voidState = async (_state: unknown) => true;
@@ -34,7 +35,7 @@ export function rebakeNpcs(actor: LancerActor) {
   return true;
 }
 
-type FlattenKeys<T, Prefix extends string = ""> = T extends string
+export type FlattenKeys<T, Prefix extends string = ""> = T extends string
   ? Prefix
   : T extends object
     ? {
@@ -46,7 +47,7 @@ type FlattenKeys<T, Prefix extends string = ""> = T extends string
 
 export type LocalizeKeys = FlattenKeys<(typeof en)["LANCER-ALT-STRUCTURE"]>;
 
-export function localize(key: LocalizeKeys|string) {
+export function localize(key: LocalizeKeys) {
   return game.i18n.localize(`LANCER-ALT-STRUCTURE.${key}`);
 }
 
@@ -65,10 +66,7 @@ export function pushEmbedButton(state: FlowState<any>, opts) {
   state.data.embedButtons.push(altStructButton(opts));
 }
 
-export function la(): LancerAutomationsAPI {
-  // @ts-ignore
-  return game.modules.get("lancer-automations").api as unknown as LancerAutomationsAPI;
-}
+
 
 export async function _runHaseCheck(
   actor: LancerActor,
