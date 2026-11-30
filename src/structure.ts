@@ -14,6 +14,11 @@ import { MODULE_ID } from "./const.js";
 import "./settings.js";
 import { getSetting } from "./settings.js";
 
+/**
+ * Only perform the role, then lookup the appropriate structure table entries.
+ * Automation is handled later.
+ * @param state
+ */
 export async function rollStructureTable(state: State) {
   if (!state.data) throw new TypeError(`Structure roll flow data missing!`);
   const actor = state.actor;

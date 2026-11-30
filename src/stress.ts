@@ -10,6 +10,11 @@ import { flows, flowSteps } from "./globals.js";
 import { MODULE_ID } from "./const.js";
 import { getSetting } from "./settings.js";
 
+/**
+ * The role will only ever perform the role, then lookup the appropriate overheat table entries.
+ * Automation is handled later.
+ * @param state
+ */
 async function rollOverheatTable(state: State): Promise<boolean> {
   if (!state.data) throw new TypeError(`Overheat roll flow data missing!`);
   const actor = state.actor;
@@ -17,7 +22,8 @@ async function rollOverheatTable(state: State): Promise<boolean> {
     ui.notifications.warn("Only npcs and mechs can roll overheat.");
     return false;
   }
-  // Skip this step for 1-stress NPCs.
+  // Skip the role for 1 stress NPCs, they get exposed.
+  // So far, this has always been true for onse stress NPC's and no table changes it.
   if (actor.is_npc() && actor.system.stress.max === 1) {
     // Always exposed for a one stress npc.
     state.data = {
