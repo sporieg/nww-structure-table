@@ -55,6 +55,7 @@ export async function rollStructureTable(state: State) {
 export async function applyStructureEffects(state: State) {
   let [actor, _data, roll] = guard(state);
   if (!actor || !roll) return true;
+  if(!getSetting("enable-automations")) return true;
   await runStructureAutomation(state.data.title, actor, state)
   return true;
 }

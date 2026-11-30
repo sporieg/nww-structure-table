@@ -59,6 +59,7 @@ async function rollOverheatTable(state: State): Promise<boolean> {
 export async function applyStressEffects(state: State) {
   let [actor, _data, roll] = guard(state);
   if (!actor || !roll) return true;
+  if(!getSetting("enable-automations")) return true;
   await runOverheatAutomation(state.data.title, actor, state);
   return true;
 }
