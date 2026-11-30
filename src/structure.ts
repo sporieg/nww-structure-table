@@ -11,7 +11,6 @@ import {
 import { flows, flowSteps } from "./globals.js";
 import { runStructureAutomation, State, lookupStructureCard } from "./structure/index.js";
 import { MODULE_ID } from "./const.js";
-import "./settings.js";
 import { getSetting } from "./settings.js";
 
 /**
