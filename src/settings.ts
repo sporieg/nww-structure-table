@@ -25,7 +25,7 @@ export const getSetting = <K extends Keys>(key: K) => game.settings.get(MODULE_I
 
 Hooks.on("init", () => {
   try {
-    debug("Registering Settings");
+    console.info("Registering Settings" , {MODULE_ID});
     game.settings.register(MODULE_ID, SETTING_ID_EMPHASIZE_MULTIPLE_ONES, {
       name: `${MODULE_ID}.settings.emphasize_multiple_ones.name` satisfies SettingsKeys,
       hint: `${MODULE_ID}.settings.emphasize_multiple_ones.hint` satisfies SettingsKeys,
