@@ -1,4 +1,5 @@
 import { Flow, Step } from "foundryvtt-lancer/lancer-system.js";
+import { debug } from "./log.js";
 
 /**
  * This file contains mappers for globals that are really annoying to properly add types to in foundry-vtt.
@@ -14,11 +15,26 @@ export const flows = (): Map<string, typeof Flow<any>> => {
   return game.lancer.flows
 }
 
-/**
- * TODO: When LA is not present, replace with a proxy that accepts everything and does nothing.
- * We should only ever call it flat, not nested.
- */
-export function la(): LancerAutomationsAPI {
+type UsedLancerAutomationsApi = Pick<
+  LancerAutomationsAPI,
+  | "checkEffectImmunities"
+  | "hasStatus"
+  | "applyEffectsToTokens"
+  | "executeStatRoll"
+  | "startChoiceCard"
+>;
+
+const missingLancerAutomationsApi: UsedLancerAutomationsApi = {
+  checkEffectImmunities: () => [],
+  hasStatus: () => false,
+  applyEffectsToTokens: async () => {},
+  executeStatRoll: async () => ({ completed: false }),
+  startChoiceCard: async () => {},
+};
+
+export function la(): UsedLancerAutomationsApi {
   // @ts-ignore
-  return game.modules.get("lancer-automations").api as unknown as LancerAutomationsAPI;
+  const api = game.modules.get("lancer-automations")?.api;
+  if (!api) debug("Lancer Automations API is missing; using no-op fallback");
+  return (api ?? missingLancerAutomationsApi) as UsedLancerAutomationsApi;
 }
