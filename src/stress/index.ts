@@ -5,6 +5,7 @@ import { nwwOverheatTable, nwwEntriesByTitle } from "./nwwPc.js";
 import { FlowState, LancerActor, LancerFlowState } from "foundryvtt-lancer/lancer-system.js";
 import { debug } from "../log.js";
 import { isRebakeUltra } from "../extensions.js";
+import { getSetting } from "../settings.js";
 
 type InternalOverheatEnty = {
   title: string;
@@ -25,6 +26,7 @@ export const runOverheatAutomation = (
   actor: LancerActor,
   state: State,
 ): Promise<void> | void => {
+  if(!getSetting("enable-automations")) return;
   const automation = entries.get(title)?.automation;
   if (!automation) {
     debug(`Overheat automation missing for title: ${title}`);
@@ -38,19 +40,16 @@ export function lookupOverheatEntry(
   actor: LancerActor,
 ): Pick<InternalOverheatEnty, "title" | "desc"> {
   let { title, desc } = (() => {
-    if (isRebakeUltra(actor)) {
-      return coreOverheatTable[overheatRoll];
-    }
-    if (actor.is_mech()) {
+    if (actor.is_mech() && getSetting("enable-nww")) {
       return nwwOverheatTable[overheatRoll];
     }
-    if (actor.is_npc() && actor.system.stress.max === 1) {
-      return rebakeTable[1];
-    }
-    if (actor.is_npc()) {
+    if (getSetting("enable-rebake") && actor.is_npc() && !isRebakeUltra(actor)) {
+      if (actor.system.stress.max === 1) {
+        return rebakeTable[1];
+      }
       return rebakeTable[overheatRoll];
     }
-    return { title: "Missing data", desc: "Missing data!" };
+    return coreOverheatTable[overheatRoll] ?? { title: "Missing data", desc: "Missing data!" };
   })();
   if (Array.isArray(desc)) {
     desc = desc[actor.system.stress.value];

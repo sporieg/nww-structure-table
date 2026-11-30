@@ -5,6 +5,7 @@ import { Automation, StructureEntry, State } from "./type.js";
 import { debug } from "../log.js";
 import { LancerActor } from "foundryvtt-lancer/lancer-system.js";
 import { isRebakeUltra } from "../extensions.js";
+import { getSetting } from "../settings.js";
 
 type InternalStuctureEnty = { title: string; desc: string; automation?: Automation };
 
@@ -21,16 +22,13 @@ export function lookupStructureCard(
 ): Pick<InternalStuctureEnty, "title" | "desc"> {
   // Ultra's should use core table.
   let { title, desc } = (() => {
-    if (isRebakeUltra(actor)) {
-      return coreStuctureTable[structRoll];
-    }
-    if (actor.is_npc()) {
+    if (getSetting("enable-rebake") && actor.is_npc() && !isRebakeUltra(actor)) {
       return rebakeEntries[structRoll];
     }
-    if (actor.is_mech()) {
+    if (actor.is_mech() && getSetting("enable-nww")) {
       return pcEntries[structRoll];
     }
-    return { title: "Missing data", desc: "Missing data!" };
+    return coreStuctureTable[structRoll] ?? { title: "Missing data", desc: "Missing data!" };
   })();
   if (Array.isArray(desc)) {
     desc = desc[actor.system.structure.value];

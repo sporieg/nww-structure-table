@@ -12,6 +12,18 @@
       "force_result": {
         "name": "Force result",
         "hint": "Force a certain type of roll. Useful for testing.   e.g 3, 2d1, etc"
+      },
+      "enable-automations": {
+        "name": "Enable Automations",
+        "hint": "Enable the Automations System."
+      },
+      "enable-nww": {
+        "name": "Enable NWW",
+        "hint": "Enable the NWW Structure System.  Overrides normal automations for PC's."
+      },
+      "enable-rebake": {
+        "name": "Enable Kai's Rebake. ",
+        "hint": "Overrides the automations for NPC's. "
       }
     }
   },

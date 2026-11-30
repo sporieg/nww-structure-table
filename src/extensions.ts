@@ -6,6 +6,16 @@ import { getSetting } from "./settings.js";
 
 type AllowedRollData = LancerFlowState.OverheatRollData | LancerFlowState.PrimaryStructureRollData;
 export const voidState = async (_state: unknown) => true;
+export function voidStep(key: string) {
+  const steps = flowSteps();
+  if (steps.has(key)) {
+    debug(`Voiding flow step '${key}'`);
+    steps.set(key, voidState);
+  } else {
+    debug(`Skipping flow step '${key}' because it is not registered`);
+  }
+}
+
 export function guard<T extends AllowedRollData = AllowedRollData>(
   state: FlowState<T>,
 ): [false, false, false] | [LancerActor, T, Roll] {

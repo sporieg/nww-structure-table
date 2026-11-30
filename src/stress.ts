@@ -1,14 +1,14 @@
 import { Step, Flow } from "foundryvtt-lancer/lancer-system.js";
 import {
-  runHaseCheck,
-  pushEmbedButton,
   guard,
-  voidState,
-  rollFormula, countOnes
+  voidStep,
+  rollFormula,
+  countOnes,
 } from "./extensions.js";
 import { lookupOverheatEntry, runOverheatAutomation, State } from "./stress/index.js";
 import { flows, flowSteps } from "./globals.js";
 import { MODULE_ID } from "./const.js";
+import { getSetting } from "./settings.js";
 
 async function rollOverheatTable(state: State): Promise<boolean> {
   if (!state.data) throw new TypeError(`Overheat roll flow data missing!`);
@@ -56,41 +56,11 @@ async function rollOverheatTable(state: State): Promise<boolean> {
   return true;
 }
 
-export async function replaceEngineeringCheckButton(state: State) {
-  let [actor, data, roll] = guard(state);
-  if (!actor || !data || !roll) return true;
-
-  const structure = state.data.remStress;
-  const difficulty = 4 - structure;
-
-  let one_count = countOnes(roll);
-
-  if (one_count > 1) {
-    pushEmbedButton(state, {
-      label: `ENGINEERING with ${difficulty} Difficulty`,
-      actorUuid: actor.uuid,
-    });
-    runHaseCheck(
-      actor,
-      "eng",
-      difficulty,
-      async function (actor, outcome: Record<string, any>) {
-        const title = state.data.title;
-        if (outcome.passed) {
-          return { title, description: "No Meltdown" };
-        }
-        return { title, description: "MeltdownTime time." };
-      },
-    );
-  }
-  return true;
-}
-
 export async function applyStressEffects(state: State) {
   let [actor, _data, roll] = guard(state);
   if (!actor || !roll) return true;
   await runOverheatAutomation(state.data.title, actor, state);
-  return true
+  return true;
 }
 
 /**
@@ -109,26 +79,29 @@ export async function applyStressEffects(state: State) {
 Hooks.once(
   "lancer.registerFlows",
   (flowSteps: Map<string, Step<any, any> | Flow<any>>, flows: Map<string, typeof Flow<any>>) => {
-    const stressFlow = flows.get("OverheatFlow");
+    // We can always replace the core roll steps.
     flowSteps.set("rollOverheatTable", rollOverheatTable);
+
+    const stressFlow = flows.get("OverheatFlow");
     let applyKey = `${MODULE_ID}:applyStressEffects`;
     flowSteps.set(applyKey, applyStressEffects);
-    stressFlow.insertStepBefore("printOverheatCard", applyKey);
-  }
+    stressFlow.insertStepAfter("printOverheatCard", applyKey);
+  },
 );
 /**
  * LA steps are replaced after.
  */
 Hooks.once("ready", async () => {
-
-  flowSteps().set("baseApplyStressEffects", voidState);
-  flowSteps().set("overheatInsertEngCheckButton", voidState);
-  flowSteps().set("checkOverheatMultipleOnes", voidState)
-  console.table(
-    flows()
-      .get("OverheatFlow")
-      .steps.map((s) => {
-      return [s, flowSteps().get(s)];
-    }),
-  );
+  voidStep("baseApplyStressEffects");
+  voidStep("overheatInsertEngCheckButton");
+  voidStep("checkOverheatMultipleOnes");
+  if (getSetting("debug_logging")) {
+    console.table(
+      flows()
+        .get("OverheatFlow")
+        .steps.map((s) => {
+          return [s, flowSteps().get(s)];
+        }),
+    );
+  }
 });

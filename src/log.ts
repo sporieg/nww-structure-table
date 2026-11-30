@@ -1,4 +1,9 @@
+import { getSetting } from "./settings.js";
+
 export function debug(message?: any, ...optionalParams: any[]) {
+  if(!getSetting("debug_logging")) {
+    return;
+  }
   console.debug(`NWW-STRUCTURE | ${message}`, ...optionalParams);
 }
 

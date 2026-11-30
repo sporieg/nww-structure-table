@@ -5,13 +5,14 @@ import {
 import {
   guard,
   countOnes,
-  voidState,
+  voidStep,
   rollFormula,
 } from "./extensions.js";
 import { flows, flowSteps } from "./globals.js";
 import { runStructureAutomation, State, lookupStructureCard } from "./structure/index.js";
 import { MODULE_ID } from "./const.js";
 import "./settings.js";
+import { getSetting } from "./settings.js";
 
 export async function rollStructureTable(state: State) {
   if (!state.data) throw new TypeError(`Structure roll flow data missing!`);
@@ -80,15 +81,15 @@ export async function applyStructureEffects(state: State) {
 Hooks.once(
   "lancer.registerFlows",
   (flowSteps: Map<string, Step<any, any> | Flow<any>>, flows: Map<string, typeof Flow<any>>) => {
-    const structureFlow = flows.get("StructureFlow");
     /**
      * We have to replace the roll with a nearly identical one, to prevent the structure from being updated.
      * After that, reword the card normally.
      */
     flowSteps.set("rollStructureTable", rollStructureTable);
+    const structureFlow = flows.get("StructureFlow");
     let applyKey = `${MODULE_ID}:applyStructureEffects`;
     flowSteps.set(applyKey, applyStructureEffects);
-    structureFlow.insertStepBefore("printStructureCard", applyKey);
+    structureFlow.insertStepAfter("printStructureCard", applyKey);
   },
 );
 
@@ -97,16 +98,21 @@ Hooks.once(
  * Good thing we alphanumerically sort later.
  */
 Hooks.once("ready", async () => {
-  console.table(
-    flows()
-      .get("StructureFlow")
-      .steps.map((s) => {
+  // Remove because it will bypass and check for snake-eyes in the default rules.
+  voidStep("checkStructureMultipleOnes");
+  // From LA, will do its own thing to automate CORE/Marias and ignore us.
+  voidStep("baseApplyStructureEffects");
+  // The secondary flow is handled inline.  Though, right now we don't make the right button to do this flow.
+  voidStep("structureInsertSecondaryRollButton");
+  // Hull check buttons are also handled in the automation step.
+  voidStep("structureInsertHullCheckButton");
+  if(getSetting("debug_logging")){
+    console.table(
+      flows()
+        .get("StructureFlow")
+        .steps.map((s) => {
         return [s, flowSteps().get(s)];
       }),
-  );
-  // Null out.
-  flowSteps().set("checkStructureMultipleOnes", voidState);
-  flowSteps().set("baseApplyStructureEffects", voidState);
-  flowSteps().set("structureInsertSecondaryRollButton", voidState);
-  flowSteps().set("structureInsertHullCheckButton", voidState);
+    );
+  }
 });
