@@ -94,7 +94,7 @@ Hooks.once(
     const structureFlow = flows.get("StructureFlow");
     let applyKey = `${MODULE_ID}:applyStructureEffects`;
     flowSteps.set(applyKey, applyStructureEffects);
-    structureFlow.insertStepAfter("printStructureCard", applyKey);
+    structureFlow.insertStepBefore("printStructureCard", applyKey);
   },
 );
 

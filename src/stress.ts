@@ -92,7 +92,7 @@ Hooks.once(
     const stressFlow = flows.get("OverheatFlow");
     let applyKey = `${MODULE_ID}:applyStressEffects`;
     flowSteps.set(applyKey, applyStressEffects);
-    stressFlow.insertStepAfter("printOverheatCard", applyKey);
+    stressFlow.insertStepBefore("printOverheatCard", applyKey);
   },
 );
 /**
